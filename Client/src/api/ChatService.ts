@@ -2,7 +2,7 @@ import { BaseService } from './BaseService';
 import type { SendMessagePayload, ChatMessage } from '../interfaces';
 
 export class ChatService extends BaseService {
-  private static readonly BASE_URL = 'http://localhost:8000/api';
+  private static readonly BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:8000'
   static instance: ChatService;
   private constructor() {
     super(`${ChatService.BASE_URL}/chat`);
@@ -23,7 +23,7 @@ export class ChatService extends BaseService {
     return this.get<ChatMessage[]>('/history');
   }
 
-  public async clearChat(): Promise<void> {
-    return this.delete<void>('/clear');
+  public async clearChat(): Promise<boolean> {
+    return this.delete<boolean>('/clear');
   }
 }

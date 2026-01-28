@@ -2,15 +2,16 @@ from llama_index.core import VectorStoreIndex, Settings, load_index_from_storage
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.llms.ollama import Ollama
 from pathlib import Path
-from config import MODEL_NAME
-from config import PERSIST_DIR
+from config import LLM_MODEL_NAME
+from config import PERSIST_DIR, LLM_BASE_URL
 
 
 Settings.embed_model = OllamaEmbedding(
-    model_name='nomic-embed-text:v1.5'
+    model_name='nomic-embed-text:v1.5',
+    base_url=LLM_BASE_URL
 )
 Settings.llm = Ollama(
-    model=MODEL_NAME,
+    model=LLM_MODEL_NAME,
     request_timeout=360.0,
     context_window=80000
 )
@@ -20,7 +21,7 @@ def get_index():
     Создает или загружает векторный индекс.
     Pattern: Checkpointer (Персистенция)
     """
-    if not PERSIST_DIR.exists():
+    if not PERSIST_DIR.joinpath("./docstore.json").exists():
         print(f"📂 Индекс не найден в {PERSIST_DIR}. Создаем новый...")
 
         # Создаем индекс

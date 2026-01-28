@@ -9,7 +9,7 @@ load_dotenv()
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", 
-    "postgresql://user:password@localhost:5432/knowledge_base"
+    "postgresql://user:password@localhost:5433/knowledge_base"
 )
 
 engine = create_engine(

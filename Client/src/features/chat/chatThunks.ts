@@ -48,3 +48,16 @@ export const loadChatHistory = createAsyncThunk(
     }
   }
 );
+
+export const clearChat = createAsyncThunk(
+  "chat/clearChat",
+  async (_, {dispatch, rejectWithValue}) => {
+    try {
+      const res = await chatService.clearChat()
+      return res
+    } catch (error) {
+      console.error("clear chat error", error)
+      rejectWithValue(false)
+    }
+  }
+)

@@ -1,7 +1,7 @@
 import { type ChatMessage } from './../../interfaces/index';
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ChatState } from "../../interfaces";
-import { loadChatHistory } from './chatThunks';
+import { clearChat, loadChatHistory } from './chatThunks';
 
 
 const initialState: ChatState = {
@@ -33,8 +33,11 @@ const chatSlice = createSlice({
         builder.addCase(loadChatHistory.fulfilled, (state, action) => {
             state.messages = action.payload;
         })
+        builder.addCase(clearChat.fulfilled, (state, action) => {
+            state.messages = []
+        })
     },
 })
 
-export const {addMessage, setLoading, setError, clearChat } = chatSlice.actions;
+export const {addMessage, setLoading, setError } = chatSlice.actions;
 export const chatReducer = chatSlice.reducer;

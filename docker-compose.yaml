@@ -1,6 +1,24 @@
 version: '3.8'
 
 services:
+  # --- 1. LLM Infrastructure (Ollama) ---
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+
   postgres:
     image: postgres:15-alpine
     environment:
@@ -8,7 +26,7 @@ services:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,11 +34,15 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks: 
+      - app
 
   redis:
     image: redis:7
     container_name: langfuse-redis
     restart: always
+    networks: 
+      - app
     command: >
       --requirepass myredissecret
       --maxmemory-policy noeviction
@@ -31,22 +53,47 @@ services:
       interval: 3s
       timeout: 10s
       retries: 10
+  
+  client:
+    build:
+      context: ./Client
+    ports:
+      - "5173:5173"
+      - "24678:24678"
+    depends_on:
+      - backend
+    env_file: .env
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    stdin_open: true
+    tty: true
+    command: npm run dev -- --host
 
   backend:
+    image: server-backend
     build: ./Server
+    env_file: .env
     ports:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://user:password@postgres:5432/knowledge_base
       REDIS_URL: redis://redis:6379/0
       UPLOAD_DIR: /app/uploads
+    networks: 
+      - app
     volumes:
       - ./uploads:/app/uploads
       - ./chroma_db:/app/chroma_db
+      - ./index_store:/app/index_store
     depends_on:
+      langfuse-web:
+        condition: service_started
       postgres:
         condition: service_healthy
       redis:
+        condition: service_started
+      ollama:
         condition: service_started
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
@@ -55,6 +102,8 @@ services:
     container_name: langfuse-clickhouse
     restart: always
     user: "101:101"
+    networks: 
+      - app
     environment:
       CLICKHOUSE_DB: default
       CLICKHOUSE_USER: clickhouse
@@ -77,6 +126,8 @@ services:
     container_name: langfuse-minio
     restart: always
     command: server --address ":9000" --console-address ":9001" /data
+    networks: 
+      - app
     environment:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: miniosecret
@@ -94,6 +145,8 @@ services:
   minio-init:
     image: minio/mc
     container_name: langfuse-minio-init
+    networks: 
+      - app
     depends_on:
       minio:
         condition: service_healthy
@@ -122,6 +175,8 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:3030:3030"
+    networks: 
+      - app
     environment: &langfuse-worker-env
       NEXTAUTH_URL: http://localhost:3000
       DATABASE_URL: postgresql://user:password@postgres:5432/postgres
@@ -158,6 +213,8 @@ services:
     image: langfuse/langfuse:3
     container_name: langfuse-server
     restart: always
+    networks: 
+      - app
     depends_on:
       postgres:
         condition: service_healthy
@@ -180,3 +237,7 @@ volumes:
   langfuse_clickhouse_data:
   langfuse_clickhouse_logs:
   langfuse_minio_data:
+
+networks:
+  app:
+    driver: bridge
