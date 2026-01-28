@@ -20,6 +20,8 @@ from langfuse.langchain import CallbackHandler
 
 from app.rag.rag_engine import get_rag_tool_function
 
+from config import LLM_MODEL_NAME, LLM_BASE_URL, LANGFUSE_BASE_URL
+
 
 
 @dataclass
@@ -27,12 +29,12 @@ class AssistantConfig:
     """Конфигурация ассистента"""
     name: str = "AI Assistant"
     model: str = "ollama"
-    model_name: str = "llama3.2:3b-instruct-q4_K_M"
+    model_name: str = LLM_MODEL_NAME
     temperature: float = 0.1
     system_prompt: str = "Ты — литературный критик. Ищи ответы в базе знаний через lookup_policy. Отвечай на русском."
     use_rag: bool = True
     use_langfuse: bool = True
-    ollama_base_url: str = "http://localhost:11434"
+    ollama_base_url: str = LLM_BASE_URL
     openai_api_key: Optional[str] = None
     max_iterations: int = 10
 

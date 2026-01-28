@@ -26,20 +26,19 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   const handleSend = async () => {
     if (!message.trim() && files.length === 0) return;
 
-    const uploadedDocumentIds: string[] = [];
     for (const file of files) {
       try {
         const result = await dispatch(uploadDocument(file)).unwrap();
-        uploadedDocumentIds.push(result.id);
       } catch (error) {
         console.error('Failed to upload document:', error);
       }
     }
-
-    await dispatch(sendMessage({
-      message: message.trim(),
-      documentIds: [...selectedDocuments, ...uploadedDocumentIds],
-    }));
+    if (message.trim().length) {
+      dispatch(sendMessage({
+        message: message.trim(),
+        documentIds: [...selectedDocuments],
+      }));
+    }
 
     setMessage('');
     setFiles([]);

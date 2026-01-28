@@ -5,7 +5,7 @@ import { ChatInput } from '../ChatInput/ChatInput';
 import { ChatMessage } from '../ChatMessage/ChatMessage';
 import { Card } from '../../../../shared/ui/Card/Card';
 import { Button } from '../../../../shared/ui/buttons/Button/Button';
-import { clearChat } from '../../chatSlice';
+import { clearChat } from '../../chatThunks';
 
 export const ChatWindow: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -33,9 +33,11 @@ export const ChatWindow: React.FC = () => {
     <Card 
       sx={{ 
         height: '100%', 
-        display: 'flex', 
+        display: 'flex',
+        overflow: 'auto',
         flexDirection: 'column',
-        position: 'relative'
+        position: 'relative',
+        maxHeight: "calc(100vh - 100px)"
       }}
     >
       {/* Заголовок чата */}

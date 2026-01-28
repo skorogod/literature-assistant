@@ -18,7 +18,7 @@ const AppContent: React.FC = () => {
   }, [dispatch]);
 
   return (
-    <Container maxWidth="xl" sx={{ height: '100vh', py: 2 }}>
+    <Container maxWidth="xl" sx={{ maxHeight: '100vh', py: 2 }}>
       <Typography variant="h4" sx={{ mb: 3, fontWeight: 'bold' }}>
         AI Агент с Базой Знаний
       </Typography>

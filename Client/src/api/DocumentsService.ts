@@ -2,7 +2,7 @@ import { BaseService } from './BaseService';
 import type { Document } from '../interfaces';
 
 export class DocumentsService extends BaseService {
-    private static readonly BASE_URL = 'http://localhost:8000/api';
+    private static readonly BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:8000/api';
     static instance: DocumentsService
     private constructor() {
     super(`${DocumentsService.BASE_URL}/documents`);
